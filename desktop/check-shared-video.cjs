@@ -19,6 +19,13 @@ function share(mime, extra, url) {
   share("text/plain", "TEXT", reel);
   const hasCard = (url) => `[...document.querySelectorAll("article a.cover")].some(el => el.href === ${JSON.stringify(url)})`;
   await inspectDevice(async (evaluate, waitFor) => {
+    const shareForm = 'document.querySelector("#shared-form")';
+    const closed = '!document.querySelector("#modal").open';
+    const library = 'JSON.parse(localStorage.getItem("save-it:desktop:v1"))';
+    await waitFor(`!!${shareForm}`);
+    assert.equal(await evaluate(hasCard(reel)), false);
+    await evaluate(`${shareForm}.requestSubmit()`);
+    await waitFor(closed);
     await waitFor(hasCard(reel));
     await evaluate('document.querySelector("[data-nav=folders]").click()');
     const filterGap = await evaluate(`document.querySelector('[data-status="pending"]').getBoundingClientRect().top
@@ -53,11 +60,37 @@ function share(mime, extra, url) {
     const physicalGap = (navTop - borderBottom) / scale;
     console.log("Distância entre a dock e a barra do sistema em dp:", physicalGap);
     assert.ok(Math.abs(physicalGap - 6) < 1.5, "Área segura contada uma vez");
-    await evaluate('document.querySelector("[data-nav=settings]").click()');
+    await evaluate('document.querySelector("[data-new-folder]").click()');
+    await evaluate('document.querySelector("#folder-form").elements.name.value = "Estudos"');
+    await evaluate('document.querySelector("#folder-form").requestSubmit()');
+    await waitFor(closed);
+    await evaluate('document.querySelector("[data-folder]").click()');
+    await evaluate('document.querySelector("[data-new-folder]").click()');
+    await evaluate('document.querySelector("#folder-form").elements.name.value = "Aulas"');
+    await evaluate('document.querySelector("#folder-form").requestSubmit()');
+    await waitFor(closed);
+    const destination = await evaluate(`${library}.folders.find(f => f.name === "Aulas").id`);
+    const saveToSubfolder = `(() => {
+      const form = ${shareForm};
+      form.elements.folder.value = ${JSON.stringify(destination)};
+      form.requestSubmit();
+    })()`;
     share("video/mp4", "STREAM", video);
-    await waitFor(hasCard(video));
+    await waitFor(`!!${shareForm}`);
+    await evaluate(saveToSubfolder);
+    await waitFor(closed);
     share("text/plain", "TEXT", reel);
-    await waitFor('document.querySelector("#toast").textContent.includes("já está na sua coleção")');
+    await waitFor('document.querySelector("#modal h2")?.textContent === "Link já salvo"');
+    await evaluate(saveToSubfolder);
+    await waitFor(closed);
+    assert.deepEqual(await evaluate(`${library}.bookmarks.map(b => [b.type, b.folderId])`), [
+      ["video", destination], ["video", destination],
+    ]);
+    share("text/plain", "TEXT", "https://example.org/cancelado");
+    await waitFor(`!!${shareForm}`);
+    await evaluate(`${shareForm}.querySelector("[data-close]").click()`);
+    await waitFor(closed);
+    await evaluate('document.querySelector("[data-nav=home]").click()');
     await evaluate('document.querySelector("[data-type=video]").click()');
     assert.deepEqual(await evaluate('[...document.querySelectorAll("article .type-badge")].map(el => el.textContent)'), ["Vídeo", "Vídeo"]);
   });

@@ -105,3 +105,34 @@ test("leitura linha por linha distingue páginas de miniaturas, texto auxiliar e
   const damaged = '"título interrompido\r\n"url":"https://example.org/a"\n"url":"HTTP://example.net/b"';
   assert.deepEqual(Array.from(context.scanLines(damaged).bookmarks, b => b.url), ["https://example.org/a", "http://example.net/b"]);
 });
+
+test("JSON de outros exportadores mantém pastas, subpastas e referências a IDs", () => {
+  const data = parse({
+    groups: [
+      { id: 1, title: "Estudos", children: [{ name: "Aulas", links: [{ href: "https://youtu.be/dQw4w9WgXcQ", title: "Vídeo" }] }] },
+      { id: 2, name: "Referências", parentId: 1 },
+    ],
+    entries: [{ address: "https://example.org/b", title: "Artigo", folderId: 2 }],
+    extra: "Veja também http://example.net/c e https://example.com/d.",
+  });
+  const [studies, classes, references] = data.folders;
+  assert.deepEqual([studies.name, classes.name, references.name], ["Estudos", "Aulas", "Referências"]);
+  assert.deepEqual([classes.parentId, references.parentId], [studies.id, studies.id]);
+  assert.deepEqual(data.bookmarks.map(b => [b.title, b.folderId, b.type]), [
+    ["Vídeo", classes.id, "video"], ["Artigo", references.id, "site"],
+    ["example.net", null, "site"], ["example.com", null, "site"],
+  ]);
+  assert.equal(data.bookmarks.at(-1).url, "https://example.com/d");
+});
+
+test("JSON por linha combina registros completos com os links de linhas danificadas", () => {
+  const data = parse([
+    JSON.stringify({ type: "folder", title: "Aulas", items: ["Veja https://example.org/a agora"] }),
+    '{"url":"https://example.net/b"',
+    'Leia https://example.com/c;https://example.com/d hoje.',
+  ].join("\n"));
+  assert.equal(data.bookmarks[0].folderId, data.folders[0].id);
+  assert.deepEqual(data.bookmarks.map(b => b.url), [
+    "https://example.org/a", "https://example.net/b", "https://example.com/c", "https://example.com/d",
+  ]);
+});

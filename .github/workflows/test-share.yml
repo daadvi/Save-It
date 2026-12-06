@@ -1,7 +1,7 @@
 name: Conferir seleção e importação no APK
 on:
   push:
-    branches: ['distribuicao/ui-v1.14.1']
+    branches: ['distribuicao/ui-v1.14.1', 'qa/ui-v1.18.0']
 permissions:
   contents: read
 jobs:
@@ -18,6 +18,14 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - uses: actions/setup-java@v4
+        if: github.ref_name == 'qa/ui-v1.18.0'
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Compilar e testar o Android
+        if: github.ref_name == 'qa/ui-v1.18.0'
+        run: bash gradlew testDebugUnitTest assembleDebug
       - name: Habilitar aceleração do emulador
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -33,5 +41,11 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
           script: |
             adb shell cmd overlay enable-exclusive --category com.android.internal.systemui.navbar.${{ matrix.navigation }}
-            adb install downloads/Save-It-1.14.1.apk
+            if [[ "$GITHUB_REF_NAME" == qa/ui-v1.18.0 ]]; then
+              adb install app/build/outputs/apk/debug/app-debug.apk
+              node desktop/check-shared-video.cjs
+              adb shell pm clear br.com.saveit
+            else
+              adb install downloads/Save-It-1.14.1.apk
+            fi
             node desktop/check-document.cjs

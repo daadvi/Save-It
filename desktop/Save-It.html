@@ -642,7 +642,7 @@
       }
       .folder-grid {
         display: grid;
-        grid-template-columns: repeat(4, 1fr);
+        grid-template-columns: repeat(4, minmax(0, 1fr));
         gap: 24px;
         margin: 25px 0 35px;
       }
@@ -697,6 +697,45 @@
         text-align: left;
         width: 100%;
         display: block;
+      }
+      .folder-card h3 {
+        overflow-wrap: anywhere;
+      }
+      .folder-preview {
+        display: grid;
+        grid-auto-flow: column;
+        grid-auto-columns: minmax(0, 1fr);
+        gap: 5px;
+        margin-top: 14px;
+        pointer-events: none;
+      }
+      .folder-mini {
+        position: relative;
+        display: grid;
+        place-items: center;
+        align-content: center;
+        gap: 3px;
+        height: 60px;
+        overflow: hidden;
+        border: var(--line);
+        border-radius: 4px;
+        background: var(--folder-color);
+        color: #202020;
+        font-size: 10px;
+        padding: 3px;
+      }
+      .folder-mini span {
+        max-width: 100%;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .folder-mini img {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
       }
       .breadcrumbs {
         display: flex;
@@ -818,6 +857,43 @@
       }
       .swatch.selected {
         box-shadow: 3px 3px 0 var(--ink);
+      }
+      .folder-colors {
+        margin: 16px 0 0;
+        padding: 0;
+        min-width: 0;
+        border: 0;
+      }
+      .folder-colors legend {
+        font-weight: 600;
+      }
+      .folder-colors .swatches {
+        flex-wrap: wrap;
+        margin: 9px 0 0;
+      }
+      .folder-colors input {
+        position: absolute;
+        opacity: 0;
+        pointer-events: none;
+      }
+      .folder-colors .swatch {
+        display: grid;
+        place-items: center;
+        color: #202020;
+        cursor: pointer;
+      }
+      .folder-colors input:checked + .swatch {
+        box-shadow: 3px 3px 0 var(--ink);
+      }
+      .folder-colors input:focus-visible + .swatch {
+        outline: 3px solid var(--accent);
+        outline-offset: 3px;
+      }
+      .folder-colors input:not(:checked) + .swatch span {
+        visibility: hidden;
+      }
+      .shared-address {
+        overflow-wrap: anywhere;
       }
       .button-row {
         display: flex;
@@ -1736,6 +1812,12 @@
         const DESKTOP_ICO =
           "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";
         const uid = () => crypto.randomUUID();
+        const accents = [
+          ["#c9b9ff", "Lavanda"], ["#ffd17e", "Mel"], ["#bce5c8", "Menta"],
+          ["#ffb6cb", "Rosa"], ["#a9d9fa", "Céu"],
+        ];
+        const folderPalette = [...accents, ["#ffc0a5", "Pêssego"], ["#c1e3e0", "Turquesa"], ["#e8e7e1", "Pedra"]];
+        const validColor = (color) => /^#[a-f\d]{6}$/i.test(color);
         const escapeHTML = (value) =>
           String(value ?? "").replace(
             /[&<>"']/g,
@@ -1812,7 +1894,7 @@
               id: f.id,
               name: f.name.trim(),
               parentId: f.parentId || null,
-              color: /^#[a-f\d]{6}$/i.test(f.color) ? f.color : "#c9b9ff",
+              color: validColor(f.color) ? f.color : accents[0][0],
             };
           });
           const ids = new Set(folders.map((f) => f.id));
@@ -1864,41 +1946,56 @@
           });
           return { folders, bookmarks, invalid };
         }
-        function recoverJSONLinks(input, damagedText, reason) {
-          const urls = new Set();
-          const mediaField = /^(?:image|thumbnail|thumb|icon|favicon|cover|screenshot|preview)(?:url|src)?$/i;
-          function add(candidate) {
-            let url;
-            try { url = normalizeURL(candidate); } catch { return; }
+        const mediaField = /^(?:image|thumbnail|thumb|icon|favicon|cover|screenshot|preview)(?:url|src)?$/i;
+        const mediaKey = key => mediaField.test(key.replace(/[_-]/g, ""));
+        function importURL(candidate) {
+          if (typeof candidate !== "string" || !/^https?:\/\/[^/\s]/i.test(candidate.trim())) return null;
+          try {
+            const url = normalizeURL(candidate);
             const host = new URL(url).hostname.replace(/\.$/, "");
-            if (!host.split(".").every(label => /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/i.test(label))) return;
-            urls.add(url);
-            if (urls.size > 20000) throw new RangeError("O limite por importação é de 20.000 links.");
+            if (host.split(".").every(label => /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/i.test(label))) return url;
+          } catch {}
+          return null;
+        }
+        function scanURLs(text, add) {
+          const value = text.trim();
+          if (/^https?:\/\/[^\s<>"“”\\]+$/i.test(value) && !/[,;]https?:\/\//i.test(value)) {
+            add(value.replace(/&amp;/gi, "&"));
+            return;
           }
-          function scan(text) {
-            const value = text.trim();
-            if (/^https?:\/\/[^\s<>"\\]+$/i.test(value)) {
-              add(value);
-              return;
-            }
-            if (/<(?:a|img)\b/i.test(value)) {
-              for (const anchor of value.matchAll(/<a\b[^>]*>/gi)) {
-                const href = anchor[0].match(/\shref\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/i);
-                const target = (href?.[1] || href?.[2] || href?.[3] || "").trim();
-                if (/^https?:\/\//i.test(target)) add(target.replace(/&amp;/gi, "&"));
-              }
-              return;
-            }
-            for (const match of value.matchAll(/https?:\/\/[^\s<>"'\\]+/gi)) {
-              // Quotation marks delimit HTML attributes. Keep punctuation inside quoted URLs.
-              let url = match[0];
+          if (/<(?:a|img)\b/i.test(value)) {
+            const plain = value.replace(/<a\b[^>]*>/gi, tag => {
+              const href = tag.match(/\shref\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/i);
+              add((href?.[1] || href?.[2] || href?.[3] || "").replace(/&amp;/gi, "&"));
+              return " ";
+            }).replace(/<[^>]*>/g, " ");
+            scanURLs(plain, add);
+            return;
+          }
+          for (const match of value.matchAll(/https?:\/\/[^\s<>"'“”‘’\\]+/gi)) {
+            // Keep punctuation inside quoted URLs, but strip prose delimiters.
+            for (let url of match[0].split(/[,;](?=https?:\/\/)/i)) {
               if (!/["']/.test(value[match.index - 1] || " ")) {
                 url = url.replace(/[.,;!:]+$/, "");
-                if (url.endsWith(")") && !url.includes("(")) url = url.slice(0, -1);
+                const unmatched = url.split(")").length - url.split("(").length;
+                if (unmatched > 0) {
+                  const closing = url.match(/\)+$/)?.[0].length || 0;
+                  url = url.slice(0, url.length - Math.min(closing, unmatched));
+                }
               }
               add(url.replace(/&amp;/gi, "&"));
             }
           }
+        }
+        function recoverJSONLinks(input, damagedText, reason) {
+          const urls = new Set();
+          function add(candidate) {
+            const url = importURL(candidate);
+            if (!url) return;
+            urls.add(url);
+            if (urls.size > 20000) throw new RangeError("O limite por importação é de 20.000 links.");
+          }
+          const scan = text => scanURLs(text, add);
           if (damagedText !== null) {
             const ignoredField = /^(?:title|note|description|name)$/i;
             const tokenPattern = /"(?:[^"\\]|\\.)*(?:"|$)|https?:\/\/[^\s"'<>\\]+|[{}\[\]]/gi;
@@ -1927,7 +2024,7 @@
                 while (next < line.length && /\s/.test(line[next])) next++;
                 const isKey = line[next] === ":";
                 if (!skipValue && (!isKey || /^https?:\/\//i.test(value))) scan(token.startsWith('"') ? value : value.replace(/[},\]]+$/, ""));
-                skipValue = isKey && (mediaField.test(value.replace(/[_-]/g, "")) || ignoredField.test(value));
+                skipValue = isKey && (mediaKey(value) || ignoredField.test(value));
               }
             }
           } else {
@@ -1937,15 +2034,18 @@
               if (typeof item === "string") scan(item);
               else if (item && typeof item === "object") {
                 for (const key of Object.keys(item).reverse()) {
-                  if (mediaField.test(key.replace(/[_-]/g, ""))) continue;
+                  if (mediaKey(key)) continue;
                   if (/^https?:\/\//i.test(key)) scan(key);
                   pending.push(item[key]);
                 }
               }
             }
           }
-          if (!urls.size) throw new Error(reason + " Nenhum link HTTP ou HTTPS foi encontrado para recuperar.");
+          if (!urls.size) throw new Error(`${reason} Nenhum link HTTP ou HTTPS foi encontrado para recuperar.`.trim());
           const bookmarks = Array.from(urls, url => ({ url, type: detectType(url) }));
+          return linksOnlyBackup(bookmarks);
+        }
+        function linksOnlyBackup(bookmarks) {
           return {
             ...validateBackup({ folders: [], bookmarks }),
             format: "Somente links",
@@ -1958,6 +2058,22 @@
           try {
             input = JSON.parse(text.replace(/^\uFEFF/, "").trim());
           } catch {
+            const lines = [];
+            for (const [line] of text.matchAll(/[^\r\n]+/g)) {
+              try { lines.push(JSON.parse(line)); } catch {}
+            }
+            const organized = parseFolderJSON(lines);
+            if (organized) {
+              try {
+                const recovered = recoverJSONLinks(null, text, "");
+                const known = new Set(organized.bookmarks.map(b => b.url));
+                organized.bookmarks.push(...recovered.bookmarks.filter(b => !known.has(b.url)));
+                if (organized.bookmarks.length > 20000) throw new RangeError("O limite por importação é de 20.000 links.");
+              } catch (error) {
+                if (error instanceof RangeError) throw error;
+              }
+              return organized;
+            }
             return recoverJSONLinks(null, text, "O JSON tem erros de sintaxe.");
           }
           let result;
@@ -1969,10 +2085,76 @@
             }
           } catch (error) {
             if (error instanceof RangeError) throw error;
-            return recoverJSONLinks(input, null, "A estrutura do backup está incompleta.");
           }
           if (result && (result.bookmarks.length || !result.invalid)) return result;
+          const organized = parseFolderJSON(input);
+          if (organized) return organized;
           return recoverJSONLinks(input, null, "O formato não foi reconhecido para a importação completa.");
+        }
+
+        function parseFolderJSON(input) {
+          const folders = [], bookmarks = [];
+          const knownIds = new Map();
+          const listKeys = /^(?:folders|collections|groups|children|items|entries|bookmarks|bookmarkurls|links)$/i;
+          const folderKeys = /^(?:folders|collections|groups)$/i;
+          function walk(value, parentId, key, depth) {
+            if (depth > 100 || value == null || mediaKey(key)) return;
+            if (typeof value === "string") {
+              scanURLs(value, candidate => {
+                const url = importURL(candidate);
+                if (url) bookmarks.push({ url, folderId: parentId });
+              });
+            } else if (Array.isArray(value)) {
+              for (const child of value) walk(child, parentId, key, depth + 1);
+            } else if (typeof value === "object") {
+              const fields = Object.keys(value);
+              const name = value.name ?? value.title ?? value.Title;
+              const sourceId = value.id ?? value.guid;
+              const urlKey = fields.find(key => /^(?:url|href|address|link|uri|urlstring)$/i.test(key) && importURL(value[key]));
+              if (urlKey) {
+                bookmarks.push({
+                  url: importURL(value[urlKey]), title: name, folderId: parentId,
+                  sourceFolder: value.folderId ?? value.collectionId ?? value.parentId,
+                  description: value.description, note: value.note,
+                  image: value.image ?? value.imageUrl ?? value.thumbnail,
+                  done: value.done, completedAt: value.completedAt,
+                  createdAt: Number(value.createdAt) || Date.parse(value.createdAt),
+                });
+                return;
+              }
+              const lists = fields.filter(key => listKeys.test(key) && Array.isArray(value[key]));
+              if (typeof name === "string" && name.trim() && (lists.length ||
+                  /^(folder|collection|group)$/i.test(value.type) || (folderKeys.test(key) && sourceId != null))) {
+                const id = uid();
+                folders.push({ id, name, parentId, color: value.color, sourceParent: value.parentId ?? value.parent_id });
+                if (sourceId != null) knownIds.set(String(sourceId), id);
+                parentId = id;
+              }
+              for (const childKey of fields) {
+                if (/^(name|title|note|description|id|guid|parentid|folderid|collectionid)$/i.test(childKey)) continue;
+                if (listKeys.test(childKey) || typeof value[childKey] === "object" || typeof value[childKey] === "string")
+                  walk(value[childKey], parentId, childKey, depth + 1);
+              }
+            }
+            if (bookmarks.length > 20000 || folders.length > 5000)
+              throw new RangeError("O limite por importação é de 20.000 links e 5.000 pastas.");
+          }
+          walk(input, null, "", 0);
+          if (!folders.length) return null;
+          for (const folder of folders) folder.parentId ||= knownIds.get(String(folder.sourceParent)) || null;
+          const entries = new Map();
+          for (const bookmark of bookmarks) {
+            bookmark.folderId ||= knownIds.get(String(bookmark.sourceFolder)) || null;
+            bookmark.type = detectType(bookmark.url);
+            const key = JSON.stringify([bookmark.url, bookmark.folderId]);
+            if (!entries.has(key) || bookmark.title) entries.set(key, bookmark);
+          }
+          try {
+            return { ...validateBackup({ folders, bookmarks: [...entries.values()] }), format: "JSON com pastas" };
+          } catch (error) {
+            if (error instanceof RangeError) throw error;
+            return null;
+          }
         }
 
         function convertSavrBackup(input) {
@@ -2086,52 +2268,82 @@
         }
 
         const e = escapeHTML;
-        function parseHTML(text) {
-          const doc = new DOMParser().parseFromString(text, "text/html");
-          const folders = [],
-            bookmarks = [];
-          function walk(list, parentId, depth = 0) {
-            if (depth > 100)
-              throw new Error("O arquivo tem mais de 100 níveis de pastas.");
-            let lastFolder = null;
-            for (const el of list.children) {
-              if (el.tagName === "DT") {
-                const title = [...el.children].find((x) => x.tagName === "H3");
-                const link = [...el.children].find((x) => x.tagName === "A");
-                if (title) {
-                  lastFolder = uid();
-                  folders.push({
-                    id: lastFolder,
-                    name: title.textContent.trim() || "Pasta importada",
-                    parentId,
-                  });
-                }
-                if (link) {
-                  bookmarks.push({
-                    url: link.getAttribute("href"),
-                    title: link.textContent,
-                    description: el.nextElementSibling?.tagName === "DD"
-                      ? el.nextElementSibling.textContent.trim() : "",
-                    folderId: parentId,
-                    createdAt: Number(link.getAttribute("add_date")) * 1000,
-                  });
-                  lastFolder = null;
-                }
-                for (const child of el.children)
-                  if (child.tagName === "DL")
-                    walk(child, title ? lastFolder : parentId, depth + 1);
-              } else if (el.tagName === "DL") {
-                walk(el, lastFolder || parentId, depth + 1);
-                lastFolder = null;
-              } else if (el.querySelector("dt,dl"))
-                walk(el, parentId, depth + 1);
+        function parseHTML(text, onlyLinks = false) {
+          // A template keeps imported markup inert, including images and embedded frames.
+          const template = document.createElement("template");
+          template.innerHTML = text;
+          const folders = [], bookmarks = [], loose = new Map(), known = new Set();
+          const list = "dl, ul, ol";
+          function add(candidate, folderId, link) {
+            const url = importURL(candidate);
+            if (!url) return;
+            const item = { url, folderId, type: detectType(url) };
+            if (link) {
+              const note = link.closest("dt")?.nextElementSibling;
+              bookmarks.push({
+                ...item, title: link.textContent.trim(),
+                description: note?.tagName === "DD" ? note.textContent.trim() : "",
+                createdAt: Number(link.getAttribute("add_date")) * 1000,
+              });
+              known.add(url);
+            } else if (!loose.has(url)) {
+              loose.set(url, item);
+            }
+            if (bookmarks.length > 20000 || loose.size > 20000)
+              throw new RangeError("O limite por importação é de 20.000 links.");
+          }
+          function makeFolder(heading, parentId) {
+            if (onlyLinks) return null;
+            const id = uid();
+            folders.push({ id, name: heading.textContent.trim() || "Pasta importada", parentId });
+            if (folders.length > 5000) throw new RangeError("O limite por importação é de 5.000 pastas.");
+            return id;
+          }
+          function walk(container, parentId, depth = 0, handledHeading = null) {
+            if (depth > 100) throw new Error("O HTML tem mais de 100 níveis de aninhamento.");
+            let pendingFolder = null;
+            for (const child of container.childNodes) {
+              if (child.nodeType === 3) {
+                scanURLs(child.textContent, url => add(url, parentId));
+                continue;
+              }
+              if (child === handledHeading || child.nodeType !== 1 || child.matches("head, script, style, template, noscript, iframe, object, svg, meta, title")) continue;
+              if (child.matches("a[href], area[href]")) {
+                add(child.getAttribute("href"), parentId, child);
+                if (!importURL(child.getAttribute("href"))) scanURLs(child.textContent, url => add(url, parentId));
+                pendingFolder = null;
+                continue;
+              }
+              if (child.matches("h3") && child.nextElementSibling?.matches(list)) {
+                pendingFolder = makeFolder(child, parentId);
+                continue;
+              }
+              const heading = child.matches("dt, li") ? child.querySelector(":scope > h3") : null;
+              if (heading) {
+                const id = makeFolder(heading, parentId);
+                walk(child, id, depth + 1, heading);
+                pendingFolder = child.querySelector(":scope > dl, :scope > ul, :scope > ol") ? null : id;
+              } else {
+                const nested = child.matches(list);
+                const link = child.getAttribute("data-url") || child.getAttribute("data-href");
+                if (link) add(link, parentId);
+                walk(child, nested ? pendingFolder || parentId : parentId, depth + 1);
+                if (nested || child.matches("dt, li")) pendingFolder = null;
+              }
             }
           }
-          const root = doc.querySelector("dl");
-          if (!root)
-            throw new Error("HTML sem uma lista de favoritos reconhecida.");
-          walk(root, null);
-          return validateBackup({ folders, bookmarks });
+          walk(template.content, null);
+          if (onlyLinks) {
+            const entries = new Map([...bookmarks, ...loose.values()].map(b =>
+              [b.url, { url: b.url, type: b.type }],
+            ));
+            if (!entries.size) throw new Error("Nenhum link HTTP ou HTTPS foi encontrado no HTML.");
+            return linksOnlyBackup([...entries.values()]);
+          }
+          bookmarks.push(...[...loose.values()].filter(b => !known.has(b.url)));
+          if (!bookmarks.length && !folders.length) throw new Error("Nenhum link HTTP ou HTTPS foi encontrado no HTML.");
+          const result = validateBackup({ folders, bookmarks });
+          return { ...result, format: folders.length ? "HTML com pastas" : "HTML" };
         }
         function download(name, content, type) {
           if (android && typeof content === "string") {
@@ -2559,11 +2771,28 @@
           enhanceSelects(main);
           renderCards();
         }
+        function folderPreview(bookmarks) {
+          if (!bookmarks.length) return "";
+          const tiles = bookmarks.slice(0, 3).map(b => {
+            const domain = new URL(b.url).hostname.replace(/^www\./, "");
+            const image = state.prefs.remote ? b.image || initialImage(b.url) : "";
+            return `<span class="folder-mini">${icon(b.type === "site" ? "link" : b.type)}<span>${e(domain)}</span>${image ? `<img src="${e(image)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ""}</span>`;
+          });
+          return `<span class="folder-preview" aria-hidden="true">${tiles.join("")}</span>`;
+        }
         function renderFolders() {
           const current = state.folders.find((f) => f.id === folder);
           const children = state.folders.filter(
             (f) => f.parentId === (folder || null),
           );
+          const previews = new Map(children.map(f => [f.id, []]));
+          for (const b of state.bookmarks) {
+            const items = previews.get(b.folderId);
+            if (!items) continue;
+            items.push(b);
+            items.sort((a, b) => b.createdAt - a.createdAt);
+            if (items.length > 3) items.pop();
+          }
           main.innerHTML =
             hero(
               "CADA IDEIA NO SEU LUGAR",
@@ -2585,7 +2814,7 @@
             `<section class="folder-grid" aria-label="Pastas">${children
               .map((f) => {
                 const ids = descendants(state.folders, f.id);
-                return `<article class="folder-card" style="--folder-color:${f.color}"><button class="folder-open" data-folder="${e(f.id)}"><span class="folder-symbol">${icon("folder")}</span><h3>${e(f.name)}</h3><p>${state.bookmarks.filter((b) => ids.has(b.folderId)).length} links · ${state.folders.filter((x) => x.parentId === f.id).length} subpastas</p></button><button class="icon-btn edit-folder" data-edit-folder="${e(f.id)}" aria-label="Editar pasta ${e(f.name)}">${icon("more")}</button></article>`;
+                return `<article class="folder-card" style="--folder-color:${validColor(f.color) ? f.color : accents[0][0]}"><button class="folder-open" data-folder="${e(f.id)}"><span class="folder-symbol">${icon("folder")}</span><h3>${e(f.name)}</h3><p>${state.bookmarks.filter((b) => ids.has(b.folderId)).length} links · ${state.folders.filter((x) => x.parentId === f.id).length} subpastas</p>${folderPreview(previews.get(f.id))}</button><button class="icon-btn edit-folder" data-edit-folder="${e(f.id)}" aria-label="Editar pasta ${e(f.name)}">${icon("more")}</button></article>`;
               })
               .join("")}</section>` +
             (!children.length && !folder
@@ -2614,7 +2843,7 @@
               "Pequenos ajustes para uma coleção que é sua.",
               "",
             ) +
-            `<div class="settings-grid"><section class="panel"><h2>Aparência</h2><p>Uma cor para acompanhar suas descobertas.</p><div class="swatches">${["#c9b9ff", "#ffd17e", "#bce5c8", "#ffb6cb", "#a9d9fa"].map((c) => `<button class="swatch ${state.prefs.accent === c ? "selected" : ""}" data-accent="${c}" style="background:${c}" aria-label="Cor ${c}" aria-pressed="${state.prefs.accent === c}">${state.prefs.accent === c ? "✓" : ""}</button>`).join("")}</div><label class="field">Tema<select id="theme"><option value="light" ${state.prefs.theme === "light" ? "selected" : ""}>Claro</option><option value="dark" ${state.prefs.theme === "dark" ? "selected" : ""}>Escuro</option></select></label><label class="field">Tamanho dos cards<select id="density"><option value="comfortable" ${state.prefs.density === "comfortable" ? "selected" : ""}>Confortável</option><option value="compact" ${state.prefs.density === "compact" ? "selected" : ""}>Compacto</option></select></label></section><section class="panel"><h2>Seus links vão com você</h2><p>Importe favoritos do navegador ou restaure um backup. O JSON preserva pastas, notas e conclusão. O HTML leva links e pastas para outros navegadores.</p><div class="button-row"><button class="button primary" data-import>Importar JSON / HTML</button><button class="button" data-import="links">Importar só os links</button></div><div class="button-row"><button class="button small" data-export="json">Exportar JSON</button><button class="button small" data-export="html">Exportar HTML</button></div><p class="hint">${state.bookmarks.length} marcadores e ${state.folders.length} pastas ${accountClient ? "nesta conta" : "neste navegador"}.</p></section><section class="panel"><h2>Prévias automáticas</h2><p>As descrições e as imagens são buscadas a partir do link. O Microlink recebe a URL para obter metadados; o thum.io pode gerar uma captura quando não há thumbnail. Links de imagens e vídeos usam seus próprios provedores.</p><label class="checkbox"><input id="remote" type="checkbox" ${state.prefs.remote ? "checked" : ""}>Permitir consultas e imagens externas</label><p class="hint">Evite URLs com tokens ou informações privadas. Quando desativado, os cards exibem apenas o domínio.</p><div class="button-row"><button class="button small" id="refresh-previews" ${!state.prefs.remote ? "disabled" : ""}>Atualizar prévias</button></div></section><section class="panel"><h2>${accountClient ? "Backup da coleção" : "Dados no computador"}</h2><p>${accountClient ? "Use a mesma conta em todos os seus dispositivos. Exporte um JSON se quiser guardar uma cópia da sua coleção fora do Save It!." : "Use o mesmo navegador e mantenha o arquivo HTML no mesmo caminho. Antes de mudar de pasta, trocar de navegador ou limpar seus dados, exporte um backup JSON. Para levar a coleção ao Android, importe esse backup em Ajustes."}</p></section></div>`;
+            `<div class="settings-grid"><section class="panel"><h2>Aparência</h2><p>Uma cor para acompanhar suas descobertas.</p><div class="swatches">${accents.map(([c, name]) => `<button class="swatch ${state.prefs.accent === c ? "selected" : ""}" data-accent="${c}" style="background:${c}" aria-label="Cor ${name}" aria-pressed="${state.prefs.accent === c}">${state.prefs.accent === c ? "✓" : ""}</button>`).join("")}</div><label class="field">Tema<select id="theme"><option value="light" ${state.prefs.theme === "light" ? "selected" : ""}>Claro</option><option value="dark" ${state.prefs.theme === "dark" ? "selected" : ""}>Escuro</option></select></label><label class="field">Tamanho dos cards<select id="density"><option value="comfortable" ${state.prefs.density === "comfortable" ? "selected" : ""}>Confortável</option><option value="compact" ${state.prefs.density === "compact" ? "selected" : ""}>Compacto</option></select></label></section><section class="panel"><h2>Seus links vão com você</h2><p>Importe favoritos do navegador ou restaure um backup. O JSON preserva pastas, notas e conclusão. O HTML leva links e pastas para outros navegadores.</p><div class="button-row"><button class="button primary" data-import>Importar JSON / HTML</button><button class="button" data-import="links">Importar só os links</button></div><div class="button-row"><button class="button small" data-export="json">Exportar JSON</button><button class="button small" data-export="html">Exportar HTML</button></div><p class="hint">${state.bookmarks.length} marcadores e ${state.folders.length} pastas ${accountClient ? "nesta conta" : "neste navegador"}.</p></section><section class="panel"><h2>Prévias automáticas</h2><p>As descrições e as imagens são buscadas a partir do link. O Microlink recebe a URL para obter metadados; o thum.io pode gerar uma captura quando não há thumbnail. Links de imagens e vídeos usam seus próprios provedores.</p><label class="checkbox"><input id="remote" type="checkbox" ${state.prefs.remote ? "checked" : ""}>Permitir consultas e imagens externas</label><p class="hint">Evite URLs com tokens ou informações privadas. Quando desativado, os cards exibem apenas o domínio.</p><div class="button-row"><button class="button small" id="refresh-previews" ${!state.prefs.remote ? "disabled" : ""}>Atualizar prévias</button></div></section><section class="panel"><h2>${accountClient ? "Backup da coleção" : "Dados no computador"}</h2><p>${accountClient ? "Use a mesma conta em todos os seus dispositivos. Exporte um JSON se quiser guardar uma cópia da sua coleção fora do Save It!." : "Use o mesmo navegador e mantenha o arquivo HTML no mesmo caminho. Antes de mudar de pasta, trocar de navegador ou limpar seus dados, exporte um backup JSON. Para levar a coleção ao Android, importe esse backup em Ajustes."}</p></section></div>`;
           const profile = accountClient?.profile();
           const actions = '<button type="button" class="button" data-tutorial>Ver tutorial</button>';
           main.insertAdjacentHTML("beforeend", profile
@@ -2752,7 +2981,7 @@
           const steps = [
             {
               title: "Salve um link",
-              description: `Toque em <strong>Salvar link</strong> e cole o endereço.${isAndroid ? " No Android, você também pode compartilhar um link de outro app com o Save It!." : ""}`,
+              description: `Toque em <strong>Salvar link</strong> e cole o endereço.${isAndroid ? " No Android, compartilhe com o Save It! e escolha a pasta antes de salvar." : ""}`,
               tone: "#c9b9ff",
               scene: `<div class="guide-demo"><div class="guide-tile">${icon("link")} exemplo.com/artigo</div>
                 <div class="guide-tile guide-needle">${icon("plus")} Salvar</div>${stamp}</div>`,
@@ -2971,9 +3200,16 @@
         function folderModal(id) {
           const f = state.folders.find((f) => f.id === id);
           const excluded = f ? descendants(state.folders, f.id) : new Set();
+          const defaultColor = folderPalette.find(([color]) => color === state.prefs.accent)?.[0] || accents[0][0];
+          const selected = validColor(f?.color) ? f.color.toLowerCase() : defaultColor;
+          const palette = !folderPalette.some(([color]) => color === selected)
+            ? [...folderPalette, [selected, "Cor atual"]] : folderPalette;
+          const swatches = palette.map(([color, name], index) =>
+            `<input type="radio" name="color" id="folder-color-${index}" value="${color}" ${color === selected ? "checked" : ""}><label class="swatch" for="folder-color-${index}" style="background:${color}" title="${name}" aria-label="${name}"><span aria-hidden="true">✓</span></label>`,
+          ).join("");
           openModal(
             f ? "Editar pasta" : "Um lugar para suas ideias",
-            `<form id="folder-form"><label class="field">Nome da pasta<input name="name" required maxlength="100" placeholder="Ex.: Ideias para o próximo projeto" value="${e(f?.name || "")}"></label><label class="field">Dentro de<select name="parent">${options(f ? f.parentId : folder, excluded).replace("Sem pasta", "Nível principal")}</select></label><label class="field">Cor<input type="color" name="color" value="${f?.color || state.prefs.accent}"></label><div class="modal-actions">${f ? '<button type="button" class="text-btn danger" id="delete-folder">Excluir pasta</button>' : ""}<button class="button" type="button" data-close>Cancelar</button><button class="button primary" type="submit">${f ? "Salvar alterações" : "Criar pasta"}</button></div></form>`,
+            `<form id="folder-form"><label class="field">Nome da pasta<input name="name" required maxlength="100" placeholder="Ex.: Ideias para o próximo projeto" value="${e(f?.name || "")}"></label><label class="field">Dentro de<select name="parent">${options(f ? f.parentId : folder, excluded).replace("Sem pasta", "Nível principal")}</select></label><fieldset class="folder-colors"><legend>Cor da pasta</legend><div class="swatches">${swatches}</div></fieldset><div class="modal-actions">${f ? '<button type="button" class="text-btn danger" id="delete-folder">Excluir pasta</button>' : ""}<button class="button" type="button" data-close>Cancelar</button><button class="button primary" type="submit">${f ? "Salvar alterações" : "Criar pasta"}</button></div></form>`,
           );
           const form = document.querySelector("#folder-form");
           form.onsubmit = (ev) => {
@@ -3064,9 +3300,10 @@
             const encoding = (bytes[0] === 0xff && bytes[1] === 0xfe) || bytes[1] === 0 ? "utf-16le"
               : (bytes[0] === 0xfe && bytes[1] === 0xff) || bytes[0] === 0 ? "utf-16be" : "utf-8";
             const text = new TextDecoder(encoding).decode(bytes).trim();
-            if (onlyLinks) pendingImport = recoverJSONLinks(null, text, "O arquivo foi lido linha por linha.");
-            else if (!text.startsWith("<") || /\.json$/i.test(file.name)) pendingImport = parseJSONBackup(text);
-            else pendingImport = parseHTML(text);
+            if (!/\.json$/i.test(file.name) && (/\.html?$/i.test(file.name) || text.startsWith("<")))
+              pendingImport = parseHTML(text, onlyLinks);
+            else if (onlyLinks) pendingImport = recoverJSONLinks(null, text, "O arquivo foi lido linha por linha.");
+            else pendingImport = parseJSONBackup(text);
             const existingUrls = new Set(state.bookmarks.map((b) => b.url));
             const duplicates = pendingImport.bookmarks.filter((b) =>
               existingUrls.has(b.url),
@@ -3287,6 +3524,9 @@
             document.querySelector("#search")?.focus();
           }
         });
+        main.addEventListener("error", (event) => {
+          if (event.target.matches(".folder-mini img")) event.target.remove();
+        }, true);
         modal.addEventListener("click", (ev) => {
           if (ev.target === modal) {
             const r = modal.getBoundingClientRect();
@@ -3326,10 +3566,72 @@
         function setupAndroid(bridge) {
           const send = (action, details = {}) =>
             bridge.postMessage(JSON.stringify({ action, ...details }));
+          const inbox = new Map();
+          let activeShare = null;
+
+          function showNextShare() {
+            if (!accountReady || modal.open || choiceDialog.open || activeShare || !inbox.size) return;
+            const [original, { url, type }] = inbox.entries().next().value;
+            activeShare = original;
+            const owner = accountClient?.profile()?.uid;
+            const existing = state.bookmarks.find(b => b.url === url);
+            let knownId = existing?.id;
+            const path = folderPath(state.folders, existing?.folderId).map(f => f.name).join(" / ") || "Sem pasta";
+            openModal(existing ? "Link já salvo" : "Onde quer salvar?", `
+              <p class="hint shared-address">${e(url)}</p>
+              ${existing ? `<p class="hint">Pasta atual: <strong>${e(path)}</strong>. Escolha outro destino para mover o marcador.</p>` : ""}
+              <form id="shared-form"><label class="field">Pasta de destino<select name="folder">${options(existing?.folderId)}</select></label>
+              <p class="error" role="alert"></p><div class="modal-actions">
+              <button class="button" type="button" data-close>${existing ? "Manter onde está" : "Cancelar"}</button>
+              <button class="button primary" type="submit">${existing ? "Mover marcador" : "Salvar marcador"}</button>
+              </div></form>`);
+            const form = document.querySelector("#shared-form");
+            form.onsubmit = (event) => {
+              event.preventDefault();
+              const folderId = form.elements.folder.value || null;
+              const destination = state.folders.find(f => f.id === folderId);
+              const error = form.querySelector(".error");
+              if (folderId && !destination) {
+                form.querySelector("option:checked").disabled = true;
+                error.textContent = "Esta pasta foi removida. Escolha outro destino.";
+                return;
+              }
+              const saved = state.bookmarks.find(b => b.url === url);
+              if (saved && saved.id !== knownId) {
+                knownId = saved.id;
+                error.textContent = "O link já foi salvo em outro dispositivo. Confirme de novo para mover.";
+                return;
+              }
+              const previous = state.bookmarks;
+              const entry = saved ? { ...saved, folderId } : {
+                id: uid(), url, type, title: new URL(url).hostname, folderId,
+                image: initialImage(url), createdAt: Date.now(), done: false,
+              };
+              state.bookmarks = saved ? previous.map(b => b.id === saved.id ? entry : b) : [...previous, entry];
+              if (!save()) {
+                state.bookmarks = previous;
+                form.querySelector(".error").textContent = "Não foi possível guardar o marcador. Tente novamente.";
+                return;
+              }
+              closeModal();
+              render();
+              const label = destination?.name || "Sem pasta";
+              toast(saved ? `Marcador movido para ${label}.` : `Marcador salvo em ${label}.`, null, true);
+              if (!saved && state.prefs.remote) refreshEntries([entry], true);
+            };
+            modal.addEventListener("close", () => {
+              inbox.delete(original);
+              activeShare = null;
+              if (accountReady && owner === accountClient?.profile()?.uid) send("shared", { url: original });
+              showNextShare();
+            }, { once: true });
+          }
+          const advanceInbox = () => queueMicrotask(showNextShare);
+          modal.addEventListener("close", advanceInbox);
+          choiceDialog.addEventListener("close", advanceInbox);
           bridge.onmessage = (event) => {
             if (!accountReady) return;
             const { legacy, accent, compact, shared = [], videos = [] } = JSON.parse(event.data);
-            const incoming = [];
             if (legacy && !state.androidMigrationComplete) {
               const currentFolders = new Set(state.folders.map((f) => f.id));
               state.folders.push(...(legacy.folders || [])
@@ -3342,31 +3644,15 @@
               if (accent) state.prefs.accent = accent;
               if (compact) state.prefs.density = "compact";
               state.androidMigrationComplete = true;
+              if (!save()) return;
+              render();
             }
+            if (legacy) send("migrated");
             for (const original of shared) {
               const url = new URL(original).href;
-              if (state.bookmarks.some((link) => link.url === url)) continue;
-              const entry = {
-                id: uid(), url, title: new URL(url).hostname, folderId: null,
-                type: videos.includes(original) ? "video" : detectType(url),
-                image: initialImage(url), createdAt: Date.now(), done: false,
-              };
-              state.bookmarks.push(entry);
-              incoming.push(entry);
+              inbox.set(original, { url, type: videos.includes(original) ? "video" : detectType(url) });
             }
-            if (!legacy && !shared.length) return;
-            if (!save()) return;
-            if (legacy) send("migrated");
-            for (const url of shared) send("shared", { url });
-            if (incoming.length) {
-              if (modal.open) closeModal();
-              go("home");
-              toast(incoming.length === 1 ? "Link salvo no mural." : `${incoming.length} links salvos no mural.`, null, true);
-              if (state.prefs.remote) refreshEntries(incoming, true);
-            } else {
-              render();
-              if (shared.length) toast("Este link já está na sua coleção.");
-            }
+            showNextShare();
           };
           requestAndroidInbox = () => { if (accountReady) send("ready"); };
           window.addEventListener("save-it-android-resume", requestAndroidInbox);

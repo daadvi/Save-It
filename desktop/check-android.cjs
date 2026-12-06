@@ -19,6 +19,9 @@ async function open(browser, native = false) {
           if (message.action === "ready") {
             this.onmessage({ data: JSON.stringify(window.androidBootstrap) });
           }
+          if (message.action === "shared") {
+            window.androidBootstrap.shared = window.androidBootstrap.shared.filter(url => url !== message.url);
+          }
         },
       };
       window.androidBootstrap = {};
@@ -106,10 +109,60 @@ async function test() {
       ["https://example.net/a", null, false], ["https://example.net/b", null, false],
     ]);
 
+    const html = `<!DOCTYPE NETSCAPE-Bookmark-file-1>
+      <DL><p><DT><H3>Pesquisa</H3><DL><p>
+        <DT><H3>Vídeos</H3><DL><p><DT><A HREF="https://youtu.be/dQw4w9WgXcQ">Aula</A></DL>
+        <DT><A HREF="https://example.org/artigo?a=1&amp;b=2">Artigo</A>
+        <P>Material extra em https://example.net/referencia.</P>
+        <IMG SRC="https://example.org/nao-e-link.png">
+      </DL><DT><A HREF="https://example.com/fora">Fora da pasta</A></DL>`;
+    await importBookmarks("pastas.html", html);
+    await htmlPage.locator("#modal").waitFor({ state: "hidden" });
+    const library = page => page.evaluate(() => JSON.parse(localStorage.getItem("save-it:desktop:v1")));
+    const structured = await library(htmlPage);
+    const [research, videos] = structured.folders;
+    assert.equal(research.name, "Pesquisa");
+    assert.equal(videos.name, "Vídeos");
+    assert.equal(videos.parentId, research.id);
+    assert.deepEqual(structured.bookmarks.slice(5).map(b => [b.url, b.folderId]), [
+      ["https://youtu.be/dQw4w9WgXcQ", videos.id],
+      ["https://example.org/artigo?a=1&b=2", research.id],
+      ["https://example.com/fora", null],
+      ["https://example.net/referencia", research.id],
+    ]);
+
+    await htmlPage.locator('[data-nav="folders"]').click();
+    const parentCard = htmlPage.locator(".folder-card").filter({ hasText: "Pesquisa" });
+    assert.equal(await parentCard.locator(".folder-mini").count(), 2);
+    assert.equal(await parentCard.locator(".folder-preview a, .folder-preview button").count(), 0);
+    assert.equal(await parentCard.locator(".folder-mini").filter({ hasText: "youtu.be" }).count(), 0);
+    await parentCard.locator("[data-edit-folder]").click();
+    assert.equal(await htmlPage.locator('input[name="color"]').count(), 8);
+    await htmlPage.locator('.folder-colors label[title="Menta"]').click();
+    assert.equal(await htmlPage.getByRole("radio", { name: "Menta" }).isChecked(), true);
+    await htmlPage.locator("#folder-form button[type=submit]").click();
+    await htmlPage.locator("#modal").waitFor({ state: "hidden" });
+    assert.equal((await library(htmlPage)).folders[0].color, "#bce5c8");
+    await parentCard.locator(".folder-open").click();
+    assert.equal(await htmlPage.locator(".folder-mini").filter({ hasText: "youtu.be" }).count(), 1);
+    await htmlPage.locator('[data-nav="settings"]').click();
+    await htmlPage.route("https://i.ytimg.com/**", route => route.fulfill({
+      contentType: "image/svg+xml", body: '<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"/>',
+    }));
+    await htmlPage.locator("#remote").check();
+    await htmlPage.locator('[data-nav="folders"]').click();
+    if (!await htmlPage.locator(".folder-mini img").count()) await parentCard.locator(".folder-open").click();
+    const thumbnail = htmlPage.locator(".folder-mini img");
+    await thumbnail.waitFor();
+    assert.match(await thumbnail.getAttribute("src"), /i\.ytimg\.com/);
+
     await apkPage.evaluate(() => {
       window.androidBootstrap = {
         legacy: {
-          folders: [{ id: "folder", name: "Favoritos", parentId: null }],
+          folders: [
+            { id: "folder", name: "Favoritos", parentId: null },
+            { id: "sub", name: "Vídeos", parentId: "folder" },
+          ],
           bookmarks: [{
             id: "saved", url: "https://example.org", title: "Meu link", folderId: "folder",
             note: "Uma nota", done: true, completedAt: 42, createdAt: 1, image: "",
@@ -117,16 +170,36 @@ async function test() {
         },
         compact: true,
         accent: "#ffb6cb",
-        shared: ["https://example.net", "https://example.org/"],
+        shared: ["https://example.net", "https://example.org/", "https://example.com/cancelar"],
+        videos: ["https://example.net"],
       };
       window.dispatchEvent(new Event("save-it-android-resume"));
     });
-    await apkPage.getByText("example.net", { exact: true }).first().waitFor();
-    const state = await apkPage.evaluate(() => JSON.parse(localStorage.getItem("save-it:desktop:v1")));
+    const dialog = apkPage.locator("#modal");
+    await dialog.getByRole("heading", { name: "Onde quer salvar?" }).waitFor();
+    assert.equal((await library(apkPage)).bookmarks.length, 1);
+    const choose = async (path) => {
+      await dialog.locator(".choice-trigger").click();
+      await apkPage.locator("#choice-dialog").getByRole("button", { name: path, exact: true }).click();
+      await apkPage.locator("#choice-dialog").waitFor({ state: "hidden" });
+    };
+    await choose("Favoritos / Vídeos");
+    await dialog.getByRole("button", { name: "Salvar marcador" }).click();
+    await dialog.getByRole("heading", { name: "Link já salvo" }).waitFor();
+    await dialog.getByText("Favoritos", { exact: true }).first().waitFor();
+    await choose("Favoritos / Vídeos");
+    await dialog.getByRole("button", { name: "Mover marcador" }).click();
+    await dialog.getByRole("heading", { name: "Onde quer salvar?" }).waitFor();
+    await dialog.getByRole("button", { name: "Cancelar" }).click();
+    await dialog.waitFor({ state: "hidden" });
+    const state = await library(apkPage);
     assert.equal(state.bookmarks.length, 2);
     assert.equal(state.bookmarks[0].note, "Uma nota");
-    assert.equal(state.bookmarks[0].folderId, "folder");
+    assert.equal(state.bookmarks[0].folderId, "sub");
     assert.equal(state.bookmarks[0].completedAt, 42);
+    assert.equal(state.bookmarks[1].folderId, "sub");
+    assert.equal(state.bookmarks[1].type, "video");
+    await apkPage.waitForFunction(() => window.messages.filter(message => message.action === "shared").length === 3);
     assert.equal(state.prefs.accent, "#ffb6cb");
     assert.equal(state.prefs.density, "compact");
 
