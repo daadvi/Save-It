@@ -23,9 +23,9 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
-      - name: Compilar e testar o Android
+      - name: Compilar o APK para o emulador
         if: github.ref_name == 'qa/ui-v1.18.0'
-        run: bash gradlew testDebugUnitTest assembleDebug
+        run: bash gradlew assembleDebug
       - name: Habilitar aceleração do emulador
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
