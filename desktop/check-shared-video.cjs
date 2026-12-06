@@ -20,7 +20,7 @@ function share(mime, extra, url) {
   const hasCard = (url) => `[...document.querySelectorAll("article a.cover")].some(el => el.href === ${JSON.stringify(url)})`;
   await inspectDevice(async (evaluate, waitFor) => {
     const shareForm = 'document.querySelector("#shared-form")';
-    const closed = '!document.querySelector("#modal").open';
+    const closed = '!document.querySelector("#modal")?.open';
     const library = 'JSON.parse(localStorage.getItem("save-it:desktop:v1"))';
     const openedFor = (url) => `!(${closed}) && !!${shareForm} && document.querySelector(".shared-address")?.textContent === ${JSON.stringify(url)}`;
     await waitFor(openedFor(reel));

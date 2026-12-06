@@ -7,6 +7,7 @@ permissions:
 jobs:
   android:
     strategy:
+      fail-fast: false
       matrix:
         navigation: [threebutton, gestural]
     runs-on: ubuntu-latest
