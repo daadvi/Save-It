@@ -136,3 +136,14 @@ test("JSON por linha combina registros completos com os links de linhas danifica
     "https://example.org/a", "https://example.net/b", "https://example.com/c", "https://example.com/d",
   ]);
 });
+
+test("JSON com nomes de pasta e caminhos mantém o destino dos marcadores", () => {
+  const data = parse({
+    folders: [{ id: "a", name: "Estudos" }, { id: "b", name: "Vídeos", parentId: "a" }],
+    bookmarks: [
+      { url: "https://example.org", folder: "Estudos" },
+      { url: "https://example.net", folderPath: ["Estudos", "Vídeos"] },
+    ],
+  });
+  assert.deepEqual(data.bookmarks.map(b => b.folderId), data.folders.map(f => f.id));
+});

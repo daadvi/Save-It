@@ -151,8 +151,8 @@ async function test() {
     }));
     await htmlPage.locator("#remote").check();
     await htmlPage.locator('[data-nav="folders"]').click();
-    if (!await htmlPage.locator(".folder-mini img").count()) await parentCard.locator(".folder-open").click();
-    const thumbnail = htmlPage.locator(".folder-mini img");
+    const thumbnail = htmlPage.locator('.folder-mini img[src*="i.ytimg.com"]');
+    if (!await thumbnail.count()) await parentCard.locator(".folder-open").click();
     await thumbnail.waitFor();
     assert.match(await thumbnail.getAttribute("src"), /i\.ytimg\.com/);
 

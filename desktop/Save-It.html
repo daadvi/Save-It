@@ -678,7 +678,8 @@
         margin-bottom: 16px;
       }
       .folder-card h3 {
-        font: 600 19px "Segoe UI";
+        font: 600 19px "Segoe UI", system-ui, sans-serif;
+        overflow-wrap: anywhere;
       }
       .folder-card p {
         font-size: 13px;
@@ -697,9 +698,6 @@
         text-align: left;
         width: 100%;
         display: block;
-      }
-      .folder-card h3 {
-        overflow-wrap: anywhere;
       }
       .folder-preview {
         display: grid;
@@ -891,6 +889,12 @@
       }
       .folder-colors input:not(:checked) + .swatch span {
         visibility: hidden;
+      }
+      @media (max-width: 480px) {
+        .folder-colors .swatches {
+          display: grid;
+          grid-template-columns: repeat(4, 39px);
+        }
       }
       .shared-address {
         overflow-wrap: anywhere;
@@ -2080,7 +2084,9 @@
           try {
             if (Array.isArray(input?.bookmarks) && Array.isArray(input.collections) && !Array.isArray(input.folders)) {
               result = convertSavrBackup(input);
-            } else if (Array.isArray(input?.bookmarks) && Array.isArray(input.folders)) {
+            } else if (Array.isArray(input?.bookmarks) && Array.isArray(input.folders) &&
+                !input.folders.some(f => f && [f.children, f.folders, f.bookmarks, f.links, f.items].some(Array.isArray)) &&
+                !input.bookmarks.some(b => b && (b.collectionId != null || b.folder != null || b.folderName != null || b.folderPath != null))) {
               result = { ...validateBackup(input), format: "Save It!", warnings: [] };
             }
           } catch (error) {
@@ -2114,7 +2120,7 @@
               if (urlKey) {
                 bookmarks.push({
                   url: importURL(value[urlKey]), title: name, folderId: parentId,
-                  sourceFolder: value.folderId ?? value.collectionId ?? value.parentId,
+                  sourceFolder: value.folderId ?? value.collectionId ?? value.parentId ?? value.folderPath ?? value.folderName ?? value.folder,
                   description: value.description, note: value.note,
                   image: value.image ?? value.imageUrl ?? value.thumbnail,
                   done: value.done, completedAt: value.completedAt,
@@ -2142,9 +2148,24 @@
           walk(input, null, "", 0);
           if (!folders.length) return null;
           for (const folder of folders) folder.parentId ||= knownIds.get(String(folder.sourceParent)) || null;
+          const folderNames = new Map();
+          for (const folder of folders) {
+            const name = folder.name.trim();
+            folderNames.set(name, folderNames.has(name) ? null : folder.id);
+          }
           const entries = new Map();
           for (const bookmark of bookmarks) {
-            bookmark.folderId ||= knownIds.get(String(bookmark.sourceFolder)) || null;
+            const reference = bookmark.sourceFolder;
+            const path = Array.isArray(reference) ? reference : typeof reference === "string" && reference.includes("/")
+              ? reference.split("/").map(name => name.trim()) : null;
+            let parent = null;
+            if (path) {
+              for (const name of path) {
+                parent = folders.find(f => f.parentId === parent && f.name.trim() === name)?.id;
+                if (!parent) break;
+              }
+            }
+            bookmark.folderId ||= knownIds.get(String(reference)) || folderNames.get(reference) || parent || null;
             bookmark.type = detectType(bookmark.url);
             const key = JSON.stringify([bookmark.url, bookmark.folderId]);
             if (!entries.has(key) || bookmark.title) entries.set(key, bookmark);
@@ -2381,6 +2402,12 @@
           return video && /^[\w-]{11}$/.test(video)
             ? `https://i.ytimg.com/vi/${video}/hqdefault.jpg`
             : "";
+        }
+        function bookmarkImage(bookmark, tiny = false) {
+          if (!state.prefs.remote) return "";
+          const dimensions = tiny ? "width/320/crop/180" : "width/640/crop/600";
+          return bookmark.image || initialImage(bookmark.url) ||
+            `https://image.thum.io/get/${dimensions}/noanimate/${bookmark.url}`;
         }
         async function metadata(url) {
           const fallback = {
@@ -2634,11 +2661,7 @@
         function card(b) {
           const f = state.folders.find((f) => f.id === b.folderId);
           const domain = new URL(b.url).hostname.replace(/^www\./, "");
-          const image = state.prefs.remote
-            ? b.image ||
-              initialImage(b.url) ||
-              `https://image.thum.io/get/width/640/crop/600/noanimate/${b.url}`
-            : "";
+          const image = bookmarkImage(b);
           let art =
             b.style === "graphic"
               ? '<div class="graphic-art"><small>GOOD IDEAS LIVE HERE</small><strong>Stay<br>curious.</strong><b>✳</b></div>'
@@ -2775,7 +2798,7 @@
           if (!bookmarks.length) return "";
           const tiles = bookmarks.slice(0, 3).map(b => {
             const domain = new URL(b.url).hostname.replace(/^www\./, "");
-            const image = state.prefs.remote ? b.image || initialImage(b.url) : "";
+            const image = bookmarkImage(b, true);
             return `<span class="folder-mini">${icon(b.type === "site" ? "link" : b.type)}<span>${e(domain)}</span>${image ? `<img src="${e(image)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ""}</span>`;
           });
           return `<span class="folder-preview" aria-hidden="true">${tiles.join("")}</span>`;
