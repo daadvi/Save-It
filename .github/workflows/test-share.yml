@@ -41,11 +41,5 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
           script: |
             adb shell cmd overlay enable-exclusive --category com.android.internal.systemui.navbar.${{ matrix.navigation }}
-            if [[ "$GITHUB_REF_NAME" == qa/ui-v1.18.0 ]]; then
-              adb install app/build/outputs/apk/debug/app-debug.apk
-              node desktop/check-shared-video.cjs
-              adb shell pm clear br.com.saveit
-            else
-              adb install downloads/Save-It-1.14.1.apk
-            fi
+            if [ "$GITHUB_REF_NAME" = qa/ui-v1.18.0 ]; then adb install app/build/outputs/apk/debug/app-debug.apk && node desktop/check-shared-video.cjs && adb shell pm clear br.com.saveit; else adb install downloads/Save-It-1.14.1.apk; fi
             node desktop/check-document.cjs
