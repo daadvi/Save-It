@@ -156,6 +156,14 @@ async function test() {
     await thumbnail.waitFor();
     assert.match(await thumbnail.getAttribute("src"), /i\.ytimg\.com/);
 
+    await htmlPage.locator('[data-nav="settings"]').click();
+    await htmlPage.locator("#remote").uncheck();
+    await importBookmarks("pagina.html", '<main>Referências http://example.org/solto e “https://example.net/texto”. <a href="https://example.com/link?x=1&amp;y=2">Link</a></main>');
+    await htmlPage.locator("#modal").waitFor({ state: "hidden" });
+    assert.deepEqual((await library(htmlPage)).bookmarks.slice(-3).map(b => [b.url, b.folderId]), [
+      ["https://example.com/link?x=1&y=2", null], ["http://example.org/solto", null], ["https://example.net/texto", null],
+    ]);
+
     await apkPage.evaluate(() => {
       window.androidBootstrap = {
         legacy: {

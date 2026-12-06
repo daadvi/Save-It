@@ -22,7 +22,8 @@ function share(mime, extra, url) {
     const shareForm = 'document.querySelector("#shared-form")';
     const closed = '!document.querySelector("#modal").open';
     const library = 'JSON.parse(localStorage.getItem("save-it:desktop:v1"))';
-    await waitFor(`!!${shareForm}`);
+    const openedFor = (url) => `!(${closed}) && !!${shareForm} && document.querySelector(".shared-address")?.textContent === ${JSON.stringify(url)}`;
+    await waitFor(openedFor(reel));
     assert.equal(await evaluate(hasCard(reel)), false);
     await evaluate(`${shareForm}.requestSubmit()`);
     await waitFor(closed);
@@ -76,7 +77,7 @@ function share(mime, extra, url) {
       form.requestSubmit();
     })()`;
     share("video/mp4", "STREAM", video);
-    await waitFor(`!!${shareForm}`);
+    await waitFor(openedFor(video));
     await evaluate(saveToSubfolder);
     await waitFor(closed);
     share("text/plain", "TEXT", reel);
@@ -86,8 +87,9 @@ function share(mime, extra, url) {
     assert.deepEqual(await evaluate(`${library}.bookmarks.map(b => [b.type, b.folderId])`), [
       ["video", destination], ["video", destination],
     ]);
-    share("text/plain", "TEXT", "https://example.org/cancelado");
-    await waitFor(`!!${shareForm}`);
+    const canceled = "https://example.org/cancelado";
+    share("text/plain", "TEXT", canceled);
+    await waitFor(openedFor(canceled));
     await evaluate(`${shareForm}.querySelector("[data-close]").click()`);
     await waitFor(closed);
     await evaluate('document.querySelector("[data-nav=home]").click()');
