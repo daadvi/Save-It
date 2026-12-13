@@ -9,8 +9,8 @@ android {
         applicationId = "br.com.saveit"
         minSdk = 26
         targetSdk = 35
-        versionCode = 25
-        versionName = "1.18.0"
+        versionCode = 26
+        versionName = "1.18.1"
     }
     testOptions.unitTests.isIncludeAndroidResources = true
     compileOptions {

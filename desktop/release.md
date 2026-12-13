@@ -1,7 +1,7 @@
-As pastas têm oito cores e mostram até três prévias de marcadores da própria pasta. Toque na pasta para abrir a coleção.
+O cabeçalho ficou mais limpo no computador e no Android, com a remoção do indicador de armazenamento e da bolinha verde.
 
-Ao compartilhar um link no Android, escolha uma pasta, subpasta ou **Sem pasta** antes de confirmar. Se o link já estiver salvo, você pode movê-lo.
+No Windows, baixe **Save-It-Windows.zip**, extraia em uma pasta permanente e abra **Criar-atalho.cmd**. O atalho criado na Área de Trabalho usa a logo oficial e abre o HTML no navegador padrão.
 
-A importação de JSON e HTML encontra endereços HTTP e HTTPS em listas e no meio de texto. Quando o arquivo contém uma hierarquia reconhecível, o Save It! recria as pastas e subpastas.
+O **Save-It.html** continua disponível para download separado. Para Android, baixe **Save-It-1.18.1.apk**.
 
-Baixe **Save-It.html** para o computador ou **Save-It-1.18.0.apk** para Android. O APK usa uma nova assinatura de testes e requer uma instalação limpa. Antes de remover a versão anterior, confirme a sincronização ou exporte um backup JSON em **Configurações**.
+O README agora apresenta o aplicativo com capturas da interface em execução e instruções atualizadas.

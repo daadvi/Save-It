@@ -38,6 +38,9 @@ async function test() {
   try {
     const htmlPage = await open(browser);
     const apkPage = await open(browser, true);
+    for (const page of [htmlPage, apkPage]) {
+      assert.equal(await page.locator(".local-badge").count(), 0);
+    }
     for (const tab of ["home", "folders", "done", "settings"]) {
       const selector = `[data-nav="${tab}"]`;
       for (const page of [htmlPage, apkPage]) {

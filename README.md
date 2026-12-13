@@ -1,47 +1,74 @@
-# Save It!
+<p align="center"><img src="branding/logo.svg" width="76" alt="Logo do Save It!"></p>
+<h1 align="center">Save It!</h1>
+<p align="center">Um lugar para os links que você quer reencontrar.</p>
+<p align="center"><a href="https://github.com/daadvi/Save-It/releases/latest">Baixar o aplicativo</a> · <a href="#como-usar">Como usar</a> · <a href="#importar-sua-coleção">Importar sua coleção</a></p>
 
-Organizador de marcadores que usa o mesmo HTML no computador e no Android. O APK roda a interface localmente em um WebView e usa Kotlin para receber compartilhamentos e abrir o seletor de arquivos do Android.
+Salve um vídeo para assistir depois, um jogo para conhecer ou uma página que vale guardar. O Save It! reúne tudo em um mural visual, com miniaturas, pastas e subpastas. Entre com a mesma conta no Android e no computador para continuar de onde parou.
 
-## Downloads
+O visual neobrutalista combina bordas marcadas, cores suaves e cartões de tamanhos variados. Você escolhe as cores e organiza a coleção do seu jeito.
 
-Abra a [release mais recente](https://github.com/daadvi/Save-It/releases/latest) e escolha o arquivo do seu dispositivo.
+![Mural do Save It! no computador](docs/screenshots/mural.png)
 
-- **Windows:** baixe `Save-It.html`, guarde-o em uma pasta permanente e abra-o no navegador. Em **Criar atalho**, baixe o ZIP, extraia-o na pasta do HTML e mova `Save It!.url` para a Área de Trabalho. Deixe `Save-It.ico` junto do HTML. A imagem identifica o atalho e a aba do navegador. O Explorer pode exibir o ícone do navegador no próprio arquivo HTML.
-- **Android 8.0 ou superior:** baixe e abra o APK pelo celular. Caso solicitado, autorize a instalação pelo navegador ou gerenciador usado no download.
+## Por dentro do app
 
-Crie uma conta por e-mail e senha, confirme o endereço e entre com a mesma conta no Android e no computador. O tutorial aparece no primeiro acesso em cada dispositivo e pode ser reaberto em **Configurações**.
+- **Um mural para explorar.** Imagens e descrições vêm do próprio link. Toque em um cartão para ler os detalhes completos.
+- **Pastas com personalidade.** Escolha uma cor, crie subpastas e veja uma pequena prévia do que guardou em cada pasta.
+- **Compartilhamento no Android.** Compartilhe um link com o Save It! e escolha onde salvá-lo. Se ele já estiver na coleção, você pode movê-lo.
+- **Pendentes e concluídos.** Marque o que já viu e encontre esses itens na aba Concluídos.
+- **Busca e filtros.** Encontre um marcador pelo título, descrição ou pasta e filtre por sites, vídeos, imagens e jogos.
+- **Sua coleção em dois dispositivos.** A conta por e-mail e senha sincroniza marcadores, pastas e preferências.
 
-O primeiro login precisa de internet. Uma sessão já validada pode consultar a coleção local sem conexão, e as alterações pendentes são enviadas quando a conexão volta. Ao atualizar o HTML, use o mesmo caminho e navegador para trazer os dados locais. Você também pode transferir a coleção antiga por um backup JSON.
+![Pastas coloridas com prévias do conteúdo](docs/screenshots/pastas.png)
 
-## Usar no Android
+<table><tr>
+<td width="32%" align="center"><img src="docs/screenshots/celular.png" width="300" alt="Interface do Save It! em tela de celular"></td>
+<td width="68%" align="center"><img src="docs/screenshots/configuracoes.png" alt="Configurações de aparência, importação e exportação"></td>
+</tr></table>
 
-- No Instagram ou em outro app, escolha **Compartilhar → Save It!** no menu do Android. Quando a publicação inclui um link, ele é salvo imediatamente no **Mural**, em **Sem pasta**. Não é preciso confirmar. Se o app enviar apenas um arquivo de vídeo, use a opção de compartilhar o link da publicação.
-- Para cadastrar um endereço manualmente, toque em **+ Link**. O app busca a imagem do conteúdo. Sites que não fornecem prévia aparecem com o domínio.
-- Em **Pastas**, crie uma pasta e entre nela para criar uma subpasta. Mantenha pressionado o nome de uma pasta para renomeá-la. O menu de cada marcador permite alterar a pasta, o título e a nota.
-- Toque em **✓** para concluir um marcador. A aba **Concluídos** mantém o vínculo com a pasta e permite restaurá-lo.
-- Em **Ajustes**, escolha a cor e importe ou exporte os favoritos pelo seletor de arquivos do Android. JSON preserva notas, hierarquia e conclusão. HTML segue o formato de favoritos dos navegadores.
-- Para compartilhar a coleção entre Android e computador, use a mesma conta. A consulta de prévias e imagens requer acesso à internet.
+As imagens são capturas da interface em execução no navegador, nas larguras de computador e celular, com uma coleção de demonstração. O APK usa essa mesma interface.
 
-## Importação JSON
+## Baixar
 
-São aceitos backups do Save It! com `bookmarks` e `folders`, e backups do Savr com `bookmarks` e `collections`. As coleções Savr usam `bookmarkUrls` para associar os links. A importação mantém títulos, descrições como notas, imagens e datas. Links sem coleção ficam em “Sem pasta”. A prévia informa a quantidade de registros, links inválidos e duplicados antes de confirmar.
+Os arquivos estão na [release mais recente](https://github.com/daadvi/Save-It/releases/latest).
 
-Com as consultas externas ativadas, o app busca as descrições ausentes após importar JSON ou HTML, inclusive quando o marcador já tem miniatura. Elas aparecem nos cartões e podem ser pesquisadas. Para consultar novamente os links já salvos, use **Configurações → Atualizar prévias**.
+| Dispositivo | Arquivo | Como abrir |
+| --- | --- | --- |
+| Windows | `Save-It-Windows.zip` | Extraia em uma pasta permanente e abra `Criar-atalho.cmd`. Use o atalho **Save It!** criado na Área de Trabalho, com a logo do app. |
+| Computador | `Save-It.html` | Guarde o arquivo e abra-o no navegador. No Windows, o botão **Criar atalho** também gera um atalho com a logo. |
+| Android 8.0 ou superior | `Save-It-1.18.1.apk` | Abra o APK no celular e autorize a instalação pelo aplicativo usado no download, caso o Android solicite. |
 
-Em **Configurações → Importar só os links**, selecione o JSON para procurar os endereços linha por linha, inclusive em backups Savr válidos. O app verifica o formato HTTP ou HTTPS e o domínio localmente, ignora miniaturas identificadas no backup e mostra os endereços únicos como marcadores no Mural.
+O pacote do Windows inclui o HTML e o ícone. Mantenha os dois juntos na pasta extraída. O atalho abre o Save It! no navegador padrão. O arquivo `.html` pode continuar exibindo o ícone do navegador no Explorer.
 
-Se a importação completa do JSON falhar, o Save It! procura endereços HTTP e HTTPS e apresenta a prévia **Somente links**. Ao confirmar, cada endereço recuperado vira um marcador pendente no Mural, em **Sem pasta**. Depois, você pode distribuir esses marcadores entre suas pastas.
+Para atualizar no computador, substitua o HTML na mesma pasta e continue usando o mesmo navegador.
 
-O Save It! organiza cada marcador em uma pasta. Se um backup Savr associar o mesmo link a várias coleções, a prévia informa que será usada a primeira coleção do arquivo.
+## Como usar
 
-## Compilar
+1. Crie sua conta, confirme o e-mail e entre. Um tutorial apresenta o aplicativo no primeiro acesso.
+2. Escolha **Salvar link**, cole um endereço e selecione a pasta. No Android, você também pode usar **Compartilhar → Save It!** em outro app.
+3. Organize os marcadores em **Pastas**. O menu de três pontos permite editar o nome, a cor e a pasta superior.
+4. Toque no visto para concluir um marcador. Você pode restaurá-lo em **Concluídos**.
+5. Em **Configurações**, ajuste a aparência, faça um backup ou reveja o tutorial.
 
-Abra o projeto no Android Studio com o SDK 35 instalado, ou execute com JDK 17 ou 21:
+O primeiro acesso precisa de internet. Uma sessão já validada permite consultar a cópia do dispositivo sem conexão. As alterações pendentes são sincronizadas quando a conexão volta.
+
+## Importar sua coleção
+
+Importe JSON ou HTML em **Configurações**. Antes de confirmar, o Save It! mostra quantos links e pastas encontrou e permite ignorar duplicados.
+
+Backups do próprio app e do Savr têm suporte à estrutura de pastas. Outros arquivos JSON e HTML também podem ser lidos, preservando pastas e subpastas quando a hierarquia é reconhecível. Se a estrutura estiver danificada, o app procura links HTTP e HTTPS no texto e oferece a recuperação em **Sem pasta**.
+
+A opção **Importar só os links** permite começar pelo conteúdo e organizar as pastas depois. O JSON exportado pelo Save It! preserva notas, cores, conclusão e hierarquia. O HTML exportado pode ser importado por outros navegadores.
+
+Com as prévias externas ativadas, o app procura imagens e descrições ausentes. Alguns sites limitam esse acesso. Você pode consultar novamente os metadados em **Configurações → Atualizar prévias**.
+
+## Desenvolvimento
+
+A interface é compartilhada pelo HTML para computador e pelo WebView do Android. O código Kotlin integra compartilhamento, abertura de links e seleção de arquivos ao sistema.
+
+Para compilar, use JDK 17 ou 21 e Android SDK 35.
 
 ```sh
 ./gradlew testDebugUnitTest assembleDebug
 ```
 
-O APK para testes fica em `app/build/outputs/apk/debug/app-debug.apk`.
-
-O fluxo de conta, as regras do Firestore e a montagem do HTML e do APK com sincronização estão em [sync/README.md](sync/README.md).
+O APK de desenvolvimento fica em `app/build/outputs/apk/debug/app-debug.apk`. A configuração de conta, as regras do Firestore e a geração dos arquivos com sincronização estão em [sync/README.md](sync/README.md).
