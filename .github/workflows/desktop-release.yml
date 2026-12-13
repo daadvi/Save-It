@@ -47,7 +47,13 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          if [[ "$GITHUB_REF_NAME" == ui-v1.18.0 ]]; then
+          if [[ "$GITHUB_REF_NAME" == ui-v1.18.1 ]]; then
+            node sync/build-html.mjs sync/firebase-config.json Save-It.html
+            git show b866200a4ea5869fd4c2e805a4306f973466675d:downloads/Save-It-1.18.1.apk > Save-It-1.18.1.apk
+            echo 'ebbbbfe145f86a75269bbf0a16891ebc4a0ff03c0d6dc06e726dd80e045192ee  Save-It.html' | sha256sum -c -
+            echo '9c91f36e84033c9c809147bc4f97c6e938c5133b41ed70cf2d11fbe9e45283cf  Save-It-1.18.1.apk' | sha256sum -c -
+            gh release create "$GITHUB_REF_NAME" Save-It.html Save-It-1.18.1.apk Save-It-Windows.zip --verify-tag --latest --title 'Save It! 1.18.1 — cabecalho limpo e atalho com logo' --notes-file desktop/release.md
+          elif [[ "$GITHUB_REF_NAME" == ui-v1.18.0 ]]; then
             node sync/build-html.mjs sync/firebase-config.json Save-It.html
             git show d34b2be750b4ed70bbb969b680f213d3eb2727f3:downloads/Save-It-1.18.0.apk > Save-It-1.18.0.apk
             echo '846d03dce1dedd3c51aace2fae9558a872cd77043d286eb06b2157df4939c19d  Save-It.html' | sha256sum -c -
